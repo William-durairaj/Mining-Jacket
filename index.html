@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisMine | Smart Mining Safety & Health Jacket Dashboard</title>
+  <meta name="description" content="Offline-first real-time IoT health and environmental safety jacket dashboard.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <div class="logo-container">
+        <!-- Inline SVG Shield Icon -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </div>
+      <div class="header-title-wrapper">
+        <h1>AEGISMINE COMMAND</h1>
+        <p>Offline Safety Jacket Dashboard</p>
+      </div>
+    </div>
+
+    <!-- Segmented View Toggle Navigation -->
+    <div class="header-nav">
+      <button id="nav-btn-supervisor" class="nav-tab active">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        <span>Supervisor Console</span>
+      </button>
+      <button id="nav-btn-wearer" class="nav-tab">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Miner Jacket HUD</span>
+      </button>
+    </div>
+    
+    <div class="header-right">
+      <div id="global-status-badge" class="status-badge-global">
+        <span class="status-dot-pulse"></span>
+        <span id="global-status-text">SYSTEM NORMAL</span>
+      </div>
+      
+      <div class="header-controls">
+        <button id="toggle-audio-btn" class="btn" title="Toggle Alert Audio Sound">
+          <!-- Inline Volume Icon -->
+          <svg id="volume-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          <span>Audio: Off</span>
+        </button>
+        
+        <!-- Direct USB Serial Interface Trigger Button -->
+        <button id="connect-usb-btn" class="btn" title="Connect Physical Jacket via USB Serial COM Port" style="border-color: var(--color-cyan); color: var(--color-cyan);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><line x1="6" y1="18" x2="18" y2="6"></line><line x1="12" y1="12" x2="22" y2="12"></line><line x1="2" y1="12" x2="12" y2="12"></line><path d="M12 2a10 10 0 1 1-10 10"></path></svg>
+          <span id="usb-btn-text">Connect USB</span>
+        </button>
+
+        <button id="trigger-hazard-btn" class="btn btn-danger" title="Simulate Gas Leak or Vital Hazard for Testing">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline></svg>
+          <span>Trigger Hazard</span>
+        </button>
+        <button id="add-worker-trigger" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+          <span>Add Jacket</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Supervisor Command Console Container -->
+  <div id="supervisor-view" class="dashboard-container">
+    
+    <!-- Sidebar Left: Stats and Scrolling Event Logs -->
+    <div class="sidebar-left">
+      
+      <!-- Summary Metrics Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <span>Telemetry Summary</span>
+          </div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-card cyan">
+            <span class="summary-label">Total Jackets</span>
+            <div class="summary-value-wrapper">
+              <span id="stat-total-workers" class="summary-value">0</span>
+              <span style="color: var(--color-cyan);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </span>
+            </div>
+          </div>
+          <div class="summary-card green">
+            <span class="summary-label">Safe Jackets</span>
+            <div class="summary-value-wrapper">
+              <span id="stat-safe-workers" class="summary-value">0</span>
+              <span style="color: var(--color-safe);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              </span>
+            </div>
+          </div>
+          <div class="summary-card warning">
+            <span class="summary-label">Active Warnings</span>
+            <div class="summary-value-wrapper">
+              <span id="stat-warning-workers" class="summary-value">0</span>
+              <span style="color: var(--color-warning);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </span>
+            </div>
+          </div>
+          <div id="danger-summary-card" class="summary-card danger">
+            <span class="summary-label">Critical Danger</span>
+            <div class="summary-value-wrapper">
+              <span id="stat-danger-workers" class="summary-value">0</span>
+              <span style="color: var(--color-danger);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Environment Hazards summary index -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>
+            <span>Sector Atmosphere</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+            <span>Avg Gas Concentration:</span>
+            <span id="avg-gas-level" style="font-family: 'Share Tech Mono', monospace; font-weight: bold; color: var(--color-cyan);">0 ppm</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+            <span>Highest Sector Load:</span>
+            <span id="highest-gas-sector" style="font-weight: 600; color: var(--color-warning);">N/A</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+            <span>Critical gas limit:</span>
+            <span style="font-family: 'Share Tech Mono', monospace; color: var(--color-danger); font-weight: bold;">50 ppm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Alerts Logs Panel -->
+      <div class="panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 250px;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span>Hazard Alarm Log</span>
+          </div>
+          <button id="clear-alerts-btn" class="btn" style="padding: 2px 8px; font-size: 0.7rem; border-radius: var(--border-radius-sm);">
+            <span>Clear</span>
+          </button>
+        </div>
+        
+        <!-- Tab filters for Logs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.72rem;">
+          <span style="color: var(--text-muted); align-self: center;">Filter:</span>
+          <button id="filter-log-all" class="tab-btn active">All</button>
+          <button id="filter-log-warn" class="tab-btn">Warn</button>
+          <button id="filter-log-danger" class="tab-btn">Danger</button>
+        </div>
+
+        <div id="alerts-log-container" class="alerts-list">
+          <!-- Logs will be inserted dynamically here -->
+          <div class="empty-alerts">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-safe)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>No alerts recorded. All miners secure.</span>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Main Content: Map (SVG) & Vitals Chart -->
+    <div class="main-content">
+      
+      <!-- Live Mine Map -->
+      <div class="panel map-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
+            <span>Live Mine Map (Drift Shaft Levels)</span>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+            <span class="status-dot-pulse" style="color: var(--color-safe); width: 6px; height: 6px;"></span>
+            <span>Auto Tracking active</span>
+          </div>
+        </div>
+        
+        <div class="map-container">
+          <!-- Custom Vector Mine Layout -->
+          <svg viewBox="0 0 800 400" class="mine-svg" id="mine-layout-svg">
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            
+            <!-- Grid Background -->
+            <rect width="100%" height="100%" fill="url(#grid)" />
+            
+            <!-- Tunnel Shaft Backgrounds (Drifts) -->
+            <path class="tunnel-path" d="M 400 40 L 400 360" />
+            <path class="tunnel-path" d="M 100 120 L 700 120" />
+            <path class="tunnel-path" d="M 150 220 L 650 220" />
+            <path class="tunnel-path" d="M 80 320 L 720 320" />
+            
+            <!-- Active overlays with glows -->
+            <path class="tunnel-path-active" d="M 400 40 L 400 360" />
+            <path class="tunnel-path-active" d="M 100 120 L 700 120" />
+            <path class="tunnel-path-active" d="M 150 220 L 650 220" />
+            <path class="tunnel-path-active" d="M 80 320 L 720 320" />
+            
+            <!-- Safe/Refuge Zones -->
+            <rect x="75" y="90" width="50" height="60" class="map-zone" />
+            <rect x="675" y="290" width="50" height="60" class="map-zone" />
+            <circle cx="400" cy="220" r="15" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+            
+            <!-- Zone Text Labels -->
+            <text x="100" y="80" class="map-zone-label" text-anchor="middle">REFUGE STN ALPHA (A)</text>
+            <text x="700" y="280" class="map-zone-label" text-anchor="middle">REFUGE STN BETA (B)</text>
+            
+            <text x="400" y="25" class="map-zone-label" text-anchor="middle">MAIN ELEVATOR SHAFT</text>
+            <text x="250" y="140" class="map-node-label">LEVEL 1 - SHAFT WEST</text>
+            <text x="550" y="140" class="map-node-label">LEVEL 1 - SHAFT EAST</text>
+            <text x="250" y="240" class="map-node-label">LEVEL 2 - LOWER WEST</text>
+            <text x="550" y="340" class="map-node-label">LEVEL 3 - DEEP SOUTH</text>
+
+            <!-- Dynamic markers injected via JavaScript -->
+            <g id="map-workers-group"></g>
+          </svg>
+          
+          <!-- Legend -->
+          <div class="map-overlay-legend">
+            <div class="legend-item">
+              <span class="legend-dot safe"></span>
+              <span>Safe Vitals</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot warning"></span>
+              <span>Warning Vitals / High Gas</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot danger"></span>
+              <span>Hazard Alert / Evacuate!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Vitals Charts (Custom Canvas Renderer) -->
+      <div class="panel charts-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            <span>Real-Time Environmental & Vitals History</span>
+          </div>
+          <div class="charts-tabs">
+            <button id="chart-tab-vitals" class="tab-btn active">Heart Rate (BPM)</button>
+            <button id="chart-tab-environment" class="tab-btn">Gas levels (ppm)</button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="realtimeTelemetryChart"></canvas>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Sidebar Right: Workers Grid Section -->
+    <div class="sidebar-right">
+      <div class="right-header">
+        <h2>Worker Vitals Cards</h2>
+        <div id="sim-status" style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+          <span class="status-dot-pulse" style="color: var(--color-safe);"></span>
+          <span>Feed: LIVE</span>
+        </div>
+      </div>
+      <div id="workers-cards-grid" class="workers-grid-container">
+        <!-- Worker Cards injected dynamically here -->
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- VIEW 2: Single Wearer Jacket HUD Container -->
+  <div id="wearer-view" class="dashboard-container" style="display: none;">
+    <div class="sidebar-left" style="min-width: 320px;">
+      <!-- Selected Miner Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            <span>Active Jacket Diagnostic</span>
+          </div>
+        </div>
+        
+        <div class="form-group" style="margin-top: 5px;">
+          <label for="wearer-miner-select">Select Connected Jacket</label>
+          <select id="wearer-miner-select" class="form-input" style="background-color: var(--bg-input);">
+            <!-- Options dynamically filled by JS -->
+          </select>
+        </div>
+
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--text-secondary);">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Jacket Wearer Name:</span>
+            <span id="hud-detail-name" style="font-weight: bold; color: var(--text-primary);">Marcus Vance</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Jacket ID / Tag:</span>
+            <span id="hud-detail-id" style="font-family: 'Share Tech Mono', monospace; font-weight: bold; color: var(--color-cyan);">MW-101</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Job Role:</span>
+            <span id="hud-detail-role" style="font-weight: 500; color: var(--text-primary);">Drill Operator</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>GPS Tracking Zone:</span>
+            <span id="hud-detail-gps" style="font-weight: 500; color: var(--text-primary);">Level 1 Drift</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardware Checklist -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Sensor Hardchecks</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.82rem;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-dot-pulse" style="color: var(--color-safe);"></span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 600;">Electrocardiogram Sensor</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Sampling rate: 250 Hz (Vitals OK)</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-dot-pulse" style="color: var(--color-safe);"></span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 600;">CO/CH4 Electrochemical Sensor</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Heater status: Calibrated (Stable)</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-dot-pulse" style="color: var(--color-safe);"></span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 600;">IMU Fall / Position Detector</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Axes offset: Calibrated (Tilt OK)</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-dot-pulse" style="color: var(--color-cyan);"></span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 600;">RF Transceiver Uplink</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Freq: 915 MHz | Signal: Strong (-64 dBm)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Central Telemetry Gauges -->
+    <div class="main-content">
+      <div class="panel" style="flex: 1.5; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Real-Time Wearer Cockpit HUD</span>
+          </div>
+        </div>
+
+        <!-- Giant status banner -->
+        <div id="hud-status-banner" class="summary-card green" style="padding: 14px 20px; font-weight: 700; border-radius: var(--border-radius-md); display: flex; flex-direction: row; align-items: center; gap: 12px;">
+          <!-- Shield Icon embedded inline -->
+          <span id="hud-status-icon-wrapper" style="color: inherit;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </span>
+          <div style="display: flex; flex-direction: column;">
+            <span id="hud-status-text" style="font-size: 1.15rem; line-height: 1;">JACKET STATUS: SECURE</span>
+            <span style="font-size: 0.75rem; font-weight: 500; opacity: 0.8; margin-top: 2px;">Normal environmental and physiological thresholds reporting.</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Gauges flexbox container -->
+        <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px; margin: 20px 0;">
+          
+          <!-- Heart Rate Ring -->
+          <div style="text-align: center; width: 160px; display: flex; flex-direction: column; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Heart Rate</span>
+            <div style="position: relative; width: 130px; height: 130px;">
+              <svg width="130" height="130" viewBox="0 0 120 120" style="transform: rotate(-90deg);">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#101622" stroke-width="8"></circle>
+                <circle id="gauge-hr-ring" cx="60" cy="60" r="50" fill="none" stroke="var(--color-safe)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="62.8" stroke-linecap="round" style="transition: stroke-dashoffset 0.35s, stroke 0.3s;"></circle>
+              </svg>
+              <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span id="hud-val-hr" style="font-family: 'Share Tech Mono', monospace; font-size: 2.1rem; font-weight: bold; line-height: 1;">74</span>
+                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase;">BPM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toxic Gas Ring -->
+          <div style="text-align: center; width: 160px; display: flex; flex-direction: column; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Toxic Gas</span>
+            <div style="position: relative; width: 130px; height: 130px;">
+              <svg width="130" height="130" viewBox="0 0 120 120" style="transform: rotate(-90deg);">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#101622" stroke-width="8"></circle>
+                <circle id="gauge-gas-ring" cx="60" cy="60" r="50" fill="none" stroke="var(--color-safe)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="235.6" stroke-linecap="round" style="transition: stroke-dashoffset 0.35s, stroke 0.3s;"></circle>
+              </svg>
+              <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span id="hud-val-gas" style="font-family: 'Share Tech Mono', monospace; font-size: 2.1rem; font-weight: bold; line-height: 1;">12</span>
+                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase;">PPM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Temperature Ring -->
+          <div style="text-align: center; width: 160px; display: flex; flex-direction: column; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Body Temp</span>
+            <div style="position: relative; width: 130px; height: 130px;">
+              <svg width="130" height="130" viewBox="0 0 120 120" style="transform: rotate(-90deg);">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#101622" stroke-width="8"></circle>
+                <circle id="gauge-temp-ring" cx="60" cy="60" r="50" fill="none" stroke="var(--color-safe)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="94.2" stroke-linecap="round" style="transition: stroke-dashoffset 0.35s, stroke 0.3s;"></circle>
+              </svg>
+              <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span id="hud-val-temp" style="font-family: 'Share Tech Mono', monospace; font-size: 1.85rem; font-weight: bold; line-height: 1;">36.8</span>
+                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase;">°C</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Emergency SOS Button Panel -->
+        <div style="display: flex; gap: 15px; background-color: rgba(17, 24, 39, 0.4); border: 1px dashed var(--border-color); border-radius: var(--border-radius-md); padding: 12px 20px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: bold; font-size: 0.9rem;">Distress Panic SOS Switch</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Instantly flags supervisor log and triggers evacuation alerts.</span>
+          </div>
+          <button id="hud-sos-btn" class="btn btn-danger" style="padding: 10px 24px; font-weight: bold; font-size: 0.95rem; border-radius: var(--border-radius-md); letter-spacing: 0.5px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: middle;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span>SOS PANIC</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wearer Sliders Console -->
+    <div class="sidebar-right" style="min-width: 300px; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; overflow-y: auto;">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+            <span>Manual Sensor Overrides</span>
+          </div>
+        </div>
+        
+        <p style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; margin-bottom: 8px;">
+          Adjust sliders to override active sensor autopilot and manually test the warning and danger thresholds.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          
+          <!-- Slider 1: HR -->
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;">
+              <span style="color: var(--text-secondary);">Heart Rate:</span>
+              <span id="slider-hr-val" style="font-family: 'Share Tech Mono', monospace; color: var(--color-cyan);">75 BPM</span>
+            </div>
+            <input type="range" id="slider-hr" min="40" max="150" value="75" style="width: 100%; accent-color: var(--color-cyan); cursor: pointer;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted);">
+              <span>40 BPM</span>
+              <span>150 BPM</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Gas -->
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;">
+              <span style="color: var(--text-secondary);">Gas Concentration:</span>
+              <span id="slider-gas-val" style="font-family: 'Share Tech Mono', monospace; color: var(--color-cyan);">15 ppm</span>
+            </div>
+            <input type="range" id="slider-gas" min="0" max="80" value="15" style="width: 100%; accent-color: var(--color-cyan); cursor: pointer;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted);">
+              <span>0 ppm</span>
+              <span>80 ppm</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Temp -->
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;">
+              <span style="color: var(--text-secondary);">Body Temperature:</span>
+              <span id="slider-temp-val" style="font-family: 'Share Tech Mono', monospace; color: var(--color-cyan);">36.8 °C</span>
+            </div>
+            <input type="range" id="slider-temp" min="34.0" max="40.0" step="0.1" value="36.8" style="width: 100%; accent-color: var(--color-cyan); cursor: pointer;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted);">
+              <span>34.0°C</span>
+              <span>40.0°C</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Battery -->
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;">
+              <span style="color: var(--text-secondary);">Jacket Battery:</span>
+              <span id="slider-batt-val" style="font-family: 'Share Tech Mono', monospace; color: var(--color-cyan);">100%</span>
+            </div>
+            <input type="range" id="slider-batt" min="0" max="100" value="100" style="width: 100%; accent-color: var(--color-cyan); cursor: pointer;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted);">
+              <span>0%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <button id="reset-sliders-btn" class="btn btn-primary" style="justify-content: center; font-size: 0.8rem; margin-top: 5px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <span>Restore Sensor Autopilot</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal overlay: Add worker -->
+  <div id="add-worker-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Deploy New Jacket Sensor</h3>
+        <button id="modal-close-btn" class="close-btn">
+          <!-- Close Cross Icon -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="add-worker-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="miner-name">Miner Full Name</label>
+            <input type="text" id="miner-name" class="form-input" placeholder="e.g. Samuel Green" required>
+          </div>
+          <div class="form-group">
+            <label for="miner-id">Jacket / Worker ID</label>
+            <input type="text" id="miner-id" class="form-input" placeholder="e.g. MW-301" required>
+          </div>
+          <div class="form-group">
+            <label for="miner-role">Assigned Role</label>
+            <select id="miner-role" class="form-input" style="background-color: var(--bg-input);">
+              <option value="Drill Operator">Drill Operator</option>
+              <option value="Safety Inspector">Safety Inspector</option>
+              <option value="Blasting Specialist">Blasting Specialist</option>
+              <option value="Electrician">Electrician</option>
+              <option value="Ventilation Engineer">Ventilation Engineer</option>
+              <option value="Rescue Personnel">Rescue Personnel</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="miner-sector">Initial Level/Drift Assignment</label>
+            <select id="miner-sector" class="form-input" style="background-color: var(--bg-input);">
+              <option value="Level 1 Drift">Level 1 Drift (Upper)</option>
+              <option value="Level 2 Drift">Level 2 Drift (Middle)</option>
+              <option value="Level 3 Drift">Level 3 Drift (Deep)</option>
+              <option value="Refuge Station A">Refuge Station Alpha</option>
+              <option value="Refuge Station B">Refuge Station Beta</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="modal-cancel-btn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Deploy Sensor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
