@@ -1174,6 +1174,98 @@ document.addEventListener('DOMContentLoaded', () => {
   // Bind Connect USB button
   document.getElementById('connect-usb-btn').addEventListener('click', connectSerialHardware);
 
+  // --- WiFi HTTP Polling Hardware Gateway ---
+  let wifiPollInterval = null;
+  let wifiConnectedIP = null;
+
+  async function connectWiFiHardware() {
+    const wifiBtn = document.getElementById('connect-wifi-btn');
+    const wifiBtnText = document.getElementById('wifi-btn-text');
+
+    // If already connected, disconnect
+    if (wifiPollInterval) {
+      clearInterval(wifiPollInterval);
+      wifiPollInterval = null;
+      wifiConnectedIP = null;
+
+      wifiBtn.style.borderColor = '#a855f7';
+      wifiBtn.style.color = '#a855f7';
+      wifiBtn.style.backgroundColor = '';
+      wifiBtnText.innerText = 'Connect WiFi';
+
+      logAlert('warning', 'WiFi Gateway: Disconnected from ESP32.', 'HTTP polling stopped.');
+      return;
+    }
+
+    // Ask for ESP32 IP address
+    const ip = prompt(
+      'Enter your ESP32 IP Address:\n\n' +
+      '(Find it in the Arduino Serial Monitor after upload)\n\n' +
+      'Example: 192.168.1.200',
+      '192.168.1.200'
+    );
+
+    if (!ip || ip.trim() === '') return;
+
+    const cleanIP = ip.trim();
+    const testURL = `http://${cleanIP}/health`;
+
+    // Test connection first
+    wifiBtnText.innerText = 'Connecting...';
+    wifiBtn.style.color = '#f59e0b';
+    wifiBtn.style.borderColor = '#f59e0b';
+
+    try {
+      const testResp = await fetch(testURL, { signal: AbortSignal.timeout(4000) });
+      if (!testResp.ok) throw new Error(`HTTP ${testResp.status}`);
+
+      // Connection successful
+      wifiConnectedIP = cleanIP;
+      wifiBtn.style.backgroundColor = '#a855f7';
+      wifiBtn.style.borderColor = '#a855f7';
+      wifiBtn.style.color = '#fff';
+      wifiBtnText.innerText = `WiFi: ${cleanIP}`;
+
+      logAlert('safe', `WiFi Gateway: Connected to ESP32 at ${cleanIP}`, 'Streaming live telemetry from hardware...');
+
+      // Start polling /data every 2 seconds
+      wifiPollInterval = setInterval(async () => {
+        try {
+          const resp = await fetch(`http://${wifiConnectedIP}/data`, {
+            signal: AbortSignal.timeout(3000)
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const payload = await resp.json();
+          handleIncomingSerialPayload(payload);
+        } catch (pollErr) {
+          console.warn('WiFi poll error:', pollErr.message);
+          // If 3 consecutive failures, auto-disconnect
+          if (wifiPollInterval) {
+            clearInterval(wifiPollInterval);
+            wifiPollInterval = null;
+            wifiConnectedIP = null;
+            wifiBtn.style.backgroundColor = '';
+            wifiBtn.style.borderColor = '#a855f7';
+            wifiBtn.style.color = '#a855f7';
+            wifiBtnText.innerText = 'Connect WiFi';
+            logAlert('danger', `WiFi Gateway: Lost connection to ESP32!`, 'Check if the board is powered on and connected to the same WiFi network.');
+          }
+        }
+      }, 2000);
+
+    } catch (err) {
+      console.error('WiFi connection test failed:', err);
+      wifiBtn.style.backgroundColor = '';
+      wifiBtn.style.borderColor = '#a855f7';
+      wifiBtn.style.color = '#a855f7';
+      wifiBtnText.innerText = 'Connect WiFi';
+      logAlert('danger', `WiFi Gateway: Could not reach ESP32 at ${cleanIP}`, `Error: ${err.message}. Ensure ESP32 is on the same WiFi network.`);
+    }
+  }
+
+  // Bind Connect WiFi button
+  document.getElementById('connect-wifi-btn').addEventListener('click', connectWiFiHardware);
+
   // --- Initialisation ---
   renderDashboard();
   drawOfflineChart();
